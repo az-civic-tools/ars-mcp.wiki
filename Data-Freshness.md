@@ -55,10 +55,14 @@ The next cron pick will see that title is still "stale-ish" and re-scrape it cle
 
 ## Coverage gaps to know about
 
-- **Repealed sections** — silently dropped. If `azleg.gov/ars/16/00102.htm` 404s (because § 16-102 was repealed), our scraper just skips it. It will not appear in the mirror.
+- **Repealed sections** — a section that was never mirrored stays out (the scraper only follows the current listing). But a section that WAS mirrored and later repealed lingers until a rescrape with the removal pass (added Sept 2026) drops it: the scraper deletes rows the upstream `arsDetail/?title=N` listing no longer contains, capped at 20% of a title per run as a safety guard. Before that fix, repealed sections lingered indefinitely — the Sept 2026 audit found 38 of them across 12 titles (including the whole § 41-3026.xx agency-sunset block, self-repealed 7/1/2026).
 - **Newly-added sections** — added on next scrape of that title (within ~10 weeks worst case)
-- **Renumbered sections** — the old citation will still appear in the mirror until the next title-level rescrape removes it (since the upstream's `arsDetail/?title=N` page no longer lists it)
+- **Renumbered sections** — the old citation lingers until the next rescrape of that title removes it via the same removal pass
 - **Recodified sections** — if a section moves from Title X to Title Y, both the old and new will appear briefly until both titles are rescraped
+
+## Codification season (September) — the cadence trap
+
+The 5-titles-per-week rotation is fine for 10 months of the year and structurally wrong in September: the Legislative Council publishes the entire year's codified amendments at azleg.gov around the general effective date, so every title changes at once while the mirror's worst-case staleness is ~10 weeks. **Run a manual full sweep (all 47 titles, ~6-7 h at the polite rate) every year when the general-effective-date laws land.** The 2026-09-14 sweep found ~480 changed sections and ~1,300 missing ones — don't trust the weekly cron to catch up on its own.
 
 For anything where these edge cases matter (court filings, formal complaints), verify against azleg.gov directly.
 
